@@ -78,7 +78,7 @@ int scroller(string lst[], int n, string title = "", string mssg = "")
         }
         else if (key_pressed == 27 || key_pressed == 3)
         {
-            cout << "select Exit to exit the program"
+            cout << "select Exit to exit the program"<<endl;
         }
         else if (key_pressed == 13)
         {
@@ -92,6 +92,12 @@ int scroller(string lst[], int n, string title = "", string mssg = "")
 
 // EXIT-----------------------------------------
 int exit(){
+    cout << "\033[J\033[H";
+    // cout << "Are you sure you want to exit the program?" << endl;
+    string yn[] = {"No","Yes"};
+
+    int nxt = scroller(yn,2, "Exiting..." , "Are you sure you want to exit?");
+    return nxt;
     
 }
 
@@ -102,11 +108,11 @@ int exit(){
 //-------------------MAIN-----------------------
 int main()
 {
-
+    bool exiting = false;
     //                                                                                 |      Text     | background        | clear EOL and reset
     int nxt = scroller(home_list, sizeof(home_list) / sizeof(home_list[0]), "\033[38;2;220;190;255;48;2;20;10;40mBookmarker\033[K\033[0m", "Select from following operations:");
 
-    while(nxt != 4){
+    while(!exiting){
         switch(nxt){
 
             case 1: // library, opens books from their last pg no.
@@ -119,6 +125,13 @@ int main()
             break;
 
             case 4: // exit confirmation
+                bool is_exit = exit();
+                if(is_exit == 1){
+                    exiting = true;
+                    break;
+                }else{
+                    nxt = scroller(home_list, sizeof(home_list) / sizeof(home_list[0]), "\033[38;2;220;190;255;48;2;20;10;40mBookmarker\033[K\033[0m", "Select from following operations:");
+                }
             break;
 
         }
