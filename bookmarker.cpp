@@ -9,6 +9,9 @@ string title_color = "\033[30;48;2;40;220;180m";
 string home_list[] = {"Library", "Add new books", "Delete read book", "Update bookmark"};
 
 
+
+
+
 // file writer----------------------------------
 
 void write_meta(string title, int pgn)
@@ -18,14 +21,20 @@ void write_meta(string title, int pgn)
     fl_out.close();
 }
 
+
+
+
+
 // Scroller list with key interactions----------
 
-int scroller(string lst[], int n, string title = "")
+int scroller(string lst[], int n, string title = "", string mssg = "")
 {
 
     int special_idx = 0;
     string special_item;
     bool loop = true;
+
+    cout << "\033[2J\033[H"; // clears the whole terminal before printing again (or first time)
 
     while (loop)
     {
@@ -36,7 +45,7 @@ int scroller(string lst[], int n, string title = "")
         special_item = tmp;
         special_item.append("\033[0m");
 
-        cout << "\033[2J\033[H"; // clears the whole terminal before printing again (or first time)
+        cout << "\033[H";
         cout << title << endl;
 
         for (int i = 0; i < n; i++)
@@ -53,7 +62,7 @@ int scroller(string lst[], int n, string title = "")
 
         int key_pressed = _getch();
 
-        if (key_pressed == 224)
+        if (key_pressed == 224 || key_pressed == 0)
         {
             switch (_getch())
             {
@@ -78,17 +87,16 @@ int scroller(string lst[], int n, string title = "")
     }
 }
 
+
+
+
+
 //-------------------MAIN-----------------------
 int main()
 {
-   
 
-    // cout << "\033[30;48;2;40;220;180mBooks: \033[0m" << endl;
-
-
-
-
-    int nxt = scroller(home_list, sizeof(home_list) / sizeof(home_list[0]), "\033[3;38;2;220;190;255mBookmarker\033[0m");
+    //                                                                                  |      Text      | background        | clear EOL and reset
+    int nxt = scroller(home_list, sizeof(home_list) / sizeof(home_list[0]), "\033[3;38;2;220;190;255;48;2;58;20;42mBookmarker\033[K\033[0m");
 
     cout << "Next page will go with option: " << nxt << endl;
 
