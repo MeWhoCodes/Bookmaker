@@ -6,7 +6,7 @@
 using namespace std;
 
 string title_color = "\033[30;48;2;40;220;180m";
-string home_list[] = {"Library", "Add new books", "Delete read book", "Update bookmark"};
+string home_list[] = {"Library", "Add new books", "Delete book", "Update bookmark", "Exit"};
 
 
 
@@ -47,6 +47,7 @@ int scroller(string lst[], int n, string title = "", string mssg = "")
 
         cout << "\033[H";
         cout << title << endl;
+        cout << mssg << endl;
 
         for (int i = 0; i < n; i++)
         {
@@ -77,8 +78,7 @@ int scroller(string lst[], int n, string title = "", string mssg = "")
         }
         else if (key_pressed == 27 || key_pressed == 3)
         {
-            cout << "escaped" << endl;
-            loop = false;
+            cout << "select Exit to exit the program"
         }
         else if (key_pressed == 13)
         {
@@ -90,15 +90,41 @@ int scroller(string lst[], int n, string title = "", string mssg = "")
 
 
 
+// EXIT-----------------------------------------
+int exit(){
+    
+}
+
+
+
+
 
 //-------------------MAIN-----------------------
 int main()
 {
 
-    //                                                                                  |      Text      | background        | clear EOL and reset
-    int nxt = scroller(home_list, sizeof(home_list) / sizeof(home_list[0]), "\033[3;38;2;220;190;255;48;2;58;20;42mBookmarker\033[K\033[0m");
+    //                                                                                 |      Text     | background        | clear EOL and reset
+    int nxt = scroller(home_list, sizeof(home_list) / sizeof(home_list[0]), "\033[38;2;220;190;255;48;2;20;10;40mBookmarker\033[K\033[0m", "Select from following operations:");
 
-    cout << "Next page will go with option: " << nxt << endl;
+    while(nxt != 4){
+        switch(nxt){
+
+            case 1: // library, opens books from their last pg no.
+            break;
+
+            case 2: // 
+            break;
+
+            case 3: //
+            break;
+
+            case 4: // exit confirmation
+            break;
+
+        }
+    
+
+    }
 
     return 0;
 }
