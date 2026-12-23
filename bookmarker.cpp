@@ -23,50 +23,6 @@ void write_meta(string title, int pgn)
 }
 
 
-//  library--------------------------------------
-void libOpener_m1(){ // the manual method
-
-
-    int capacity = 1;
-    string* books_shelf = new string[1];
-    string line;
-    int n = 0;
-
-    fstream fl("markMeta.txt", ios::in);
-
-    fl.seekg(0);
-
-    while(getline(fl,line)){
-        if(capacity == n){
-            capacity *=2;
-
-            string *bigger = new string[capacity];
-
-            for(int i=0; i<n; i++){
-                bigger[i] = books_shelf[i];
-            }
-
-            delete[] books_shelf;
-            books_shelf = bigger;     
-        }
-
-        books_shelf[n] = line;
-        n+=1;
-    }
- 
-    int book_idx = scroller(books_shelf,n,"\033[38;2;220;190;255;48;2;20;10;40mBook marker -> Library\033[K\033[0m","Select the book you want to continue reading...");
-    string selected_book = books_shelf[book_idx];
-
-    string book_name = selected_book.substr(0,selected_book.rfind(' '));
-    string pgn = selected_book.substr(2,selected_book.rfind(' '));
-
-    string args = "-page " + pgn + " \"" + book_name + "\"";
-    ShellExecuteA(NULL, "open", "SumatraPDF.exe", args.c_str(), NULL, SW_SHOWNORMAL);
-
-
-}
-
-
 
 
 
@@ -136,6 +92,54 @@ int scroller(string lst[], int n, string title = "", string mssg = "")
 
 
 
+//  library--------------------------------------
+void libOpener_m1(){ // the manual method
+
+
+    int capacity = 1;
+    string* books_shelf = new string[1];
+    string line;
+    int n = 0;
+
+    fstream fl("markMeta.txt", ios::in);
+
+    fl.seekg(0);
+
+    while(getline(fl,line)){
+        if(capacity == n){
+            capacity *=2;
+
+            string *bigger = new string[capacity];
+
+            for(int i=0; i<n; i++){
+                bigger[i] = books_shelf[i];
+            }
+
+            delete[] books_shelf;
+            books_shelf = bigger;     
+        }
+
+        books_shelf[n] = line;
+        n+=1;
+    }
+ 
+    int book_idx = scroller(books_shelf,n,"\033[38;2;220;190;255;48;2;20;10;40mBook marker -> Library\033[K\033[0m","Select the book you want to continue reading...");
+    string selected_book = books_shelf[book_idx];
+
+    string book_name = selected_book.substr(0,selected_book.rfind(' '));
+    string pgn = selected_book.substr(selected_book.rfind(' ')+1);
+
+    string args = "-page " + pgn + " \"" + book_name + "\"";
+
+    ShellExecuteA(NULL, "open", R"(C:\Users\Devansh\AppData\Local\SumatraPDF\SumatraPDF.exe)", args.c_str(), NULL, SW_SHOWNORMAL);
+
+
+}
+
+
+
+
+
 // EXIT-----------------------------------------
 int exit(){
     cout << "\033[J\033[H";
@@ -161,7 +165,17 @@ int main()
     while(!exiting){
         switch(nxt){
 
-            case 0: // library, opens books from their last pg no.
+            case 0:{ // library, opens books from their last pg no.
+                string method[2] = {"Manual search","Keyword search"};
+                int nxt = scroller(method,2,"\033[38;2;220;190;255;48;2;20;10;40mBook marker\033[K\033[0m","Please select the method of searching...");
+                if(nxt == 0){
+                    libOpener_m1();
+                    nxt = scroller(home_list, sizeof(home_list) / sizeof(home_list[0]), "\033[38;2;220;190;255;48;2;20;10;40mBookmarker\033[K\033[0m", "Select from following operations:");
+                }else{
+                    // libOpener_m2();
+                }
+                
+            }
             break;
             
             case 1: // Add new books
