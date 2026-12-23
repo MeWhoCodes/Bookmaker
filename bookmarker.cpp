@@ -2,6 +2,7 @@
 #include <string>   // string manipulation
 #include <fstream>  // r/w txt operations
 #include <conio.h>  // key inputs
+#include <windows.h>
 
 using namespace std;
 
@@ -16,10 +17,55 @@ string home_list[] = {"Library", "Add new books", "Delete book", "Update bookmar
 
 void write_meta(string title, int pgn)
 {
-    ofstream fl_out("markMeta.txt", ios::app);
+    fstream fl_out("markMeta.txt", ios::app);
     fl_out << title << "|" << pgn << endl;
     fl_out.close();
 }
+
+
+//  library--------------------------------------
+void libOpener_m1(){ // the manual method
+
+
+    int capacity = 1;
+    string* books_shelf = new string[1];
+    string line;
+    int n = 0;
+
+    fstream fl("markMeta.txt", ios::in);
+
+    fl.seekg(0);
+
+    while(getline(fl,line)){
+        if(capacity == n){
+            capacity *=2;
+
+            string *bigger = new string[capacity];
+
+            for(int i=0; i<n; i++){
+                bigger[i] = books_shelf[i];
+            }
+
+            delete[] books_shelf;
+            books_shelf = bigger;     
+        }
+
+        books_shelf[n] = line;
+        n+=1;
+    }
+ 
+    int book_idx = scroller(books_shelf,n,"\033[38;2;220;190;255;48;2;20;10;40mBook marker -> Library\033[K\033[0m","Select the book you want to continue reading...");
+    string selected_book = books_shelf[book_idx];
+
+    string book_name = selected_book.substr(0,selected_book.rfind(' '));
+    string pgn = selected_book.substr(2,selected_book.rfind(' '));
+
+    string args = "-page " + pgn + " \"" + book_name + "\"";
+    ShellExecuteA(NULL, "open", "SumatraPDF.exe", args.c_str(), NULL, SW_SHOWNORMAL);
+
+
+}
+
 
 
 
@@ -96,7 +142,7 @@ int exit(){
     // cout << "Are you sure you want to exit the program?" << endl;
     string yn[] = {"No","Yes"};
 
-    int nxt = scroller(yn,2, "Exiting..." , "Are you sure you want to exit?");
+    int nxt = scroller(yn,2, "\033[38;2;220;190;255;48;2;20;10;40mExiting...\033[K\033[0m" , "Are you sure you want to exit?");
     return nxt;
     
 }
@@ -110,18 +156,21 @@ int main()
 {
     bool exiting = false;
     //                                                                                 |      Text     | background        | clear EOL and reset
-    int nxt = scroller(home_list, sizeof(home_list) / sizeof(home_list[0]), "\033[38;2;220;190;255;48;2;20;10;40mBookmarker\033[K\033[0m", "Select from following operations:");
+    int nxt = scroller(home_list, sizeof(home_list) / sizeof(home_list[0]), "\033[38;2;220;190;255;48;2;20;10;40mBook marker\033[K\033[0m", "Select from following operations:");
 
     while(!exiting){
         switch(nxt){
 
-            case 1: // library, opens books from their last pg no.
+            case 0: // library, opens books from their last pg no.
+            break;
+            
+            case 1: // Add new books
             break;
 
-            case 2: // 
+            case 2: // Delete books
             break;
 
-            case 3: //
+            case 3: // Update bookmarks
             break;
 
             case 4: // exit confirmation
