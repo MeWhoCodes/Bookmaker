@@ -133,6 +133,7 @@ void libOpener_m1(){ // the manual method
 
     ShellExecuteA(NULL, "open", R"(C:\Users\Devansh\AppData\Local\SumatraPDF\SumatraPDF.exe)", args.c_str(), NULL, SW_SHOWNORMAL);
 
+    fl.close();
 
 }
 
@@ -167,7 +168,7 @@ int main()
 
             case 0:{ // library, opens books from their last pg no.
                 string method[2] = {"Manual search","Keyword search"};
-                int nxt = scroller(method,2,"\033[38;2;220;190;255;48;2;20;10;40mBook marker\033[K\033[0m","Please select the method of searching...");
+                nxt = scroller(method,2,"\033[38;2;220;190;255;48;2;20;10;40mBook marker\033[K\033[0m","Please select the method of searching...");
                 if(nxt == 0){
                     libOpener_m1();
                     nxt = scroller(home_list, sizeof(home_list) / sizeof(home_list[0]), "\033[38;2;220;190;255;48;2;20;10;40mBookmarker\033[K\033[0m", "Select from following operations:");
@@ -177,9 +178,13 @@ int main()
                 
             }
             break;
+
+
             
             case 1: // Add new books
             break;
+
+            
 
             case 2: // Delete books
             break;
@@ -188,7 +193,7 @@ int main()
             break;
 
             case 4: // exit confirmation
-                bool is_exit = exit();
+                int is_exit = exit();
                 if(is_exit == 1){
                     exiting = true;
                     break;
