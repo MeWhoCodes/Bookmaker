@@ -18,7 +18,7 @@ string home_list[] = {"Library", "Add new books", "Delete book", "Update bookmar
 void write_meta(string title, int pgn)
 {
     fstream fl_out("markMeta.txt", ios::app);
-    fl_out << title << "|" << pgn << endl;
+    fl_out << title << " " << pgn << endl;
     fl_out.close();
 }
 
@@ -101,7 +101,7 @@ void libOpener_m1(){ // the manual method
     string line;
     int n = 0;
 
-    fstream fl("markMeta.txt", ios::in);
+    fstream fl("viewer\\markMeta.txt", ios::in);
 
     fl.seekg(0);
 
@@ -129,9 +129,9 @@ void libOpener_m1(){ // the manual method
     string book_name = selected_book.substr(0,selected_book.rfind(' '));
     string pgn = selected_book.substr(selected_book.rfind(' ')+1);
 
-    string args = "-page " + pgn + " \"" + book_name + "\"";
+    string args = "-page " + pgn + " \"books\\" + book_name + "\"";
 
-    ShellExecuteA(NULL, "open", R"(C:\Users\Devansh\AppData\Local\SumatraPDF\SumatraPDF.exe)", args.c_str(), NULL, SW_SHOWNORMAL);
+    ShellExecuteA(NULL, "open", "viewer\\SumatraPDF-3.6.1-64.exe", args.c_str(), NULL, SW_SHOWNORMAL);
 
     fl.close();
 
