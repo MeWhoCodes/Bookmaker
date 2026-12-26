@@ -2,7 +2,8 @@
 #include <string>   // string manipulation
 #include <fstream>  // r/w txt operations
 #include <conio.h>  // key inputs
-#include <windows.h>
+#include <windows.h> // system for running shell commands
+#include <ctype.h>  // checking keys
 
 using namespace std;
 
@@ -81,6 +82,7 @@ int scroller(string lst[], int n, string title = "", string mssg = "")
         else if (key_pressed == 27 || key_pressed == 3)
         {
             cout << "select Exit to exit the program"<<endl;
+            return -1;
         }
         else if (key_pressed == 13)
         {
@@ -92,8 +94,101 @@ int scroller(string lst[], int n, string title = "", string mssg = "")
 
 
 
+// Search Scroller list with key interactions---
+
+int search_scroller(string lst[], int n, string title = "", string mssg = "")
+{
+
+    int special_idx = 0;
+    string special_item;
+    bool loop = true;
+
+    int discarded[n];
+    int my_n = n;
+
+    string search = "";
+
+    cout << "\033[2J\033[H"; // clears the whole terminal before printing again (or first time)
+
+
+    for(int i =0;i<n;i++){ //initialization and filling with zeros
+        discarded[i] = 0;
+    }
+
+    while (loop)
+    {
+
+        special_idx = (special_idx + n) % n;
+        string tmp = title_color;
+        tmp.append(lst[special_idx]);
+        special_item = tmp;
+        special_item.append("\033[0m");
+
+        cout << "\033[H";
+        cout << title << endl;
+        cout << mssg << search << endl;
+
+        for (int i = 0; i < n; i++)
+        {   
+            if(discarded[i] == 0){
+                if (i == special_idx)
+                {
+                    cout << special_idx << ". " << special_item << endl;
+                }
+                else
+                {
+                    cout << i << ". " << lst[i] << endl;
+                }
+            }
+            
+        }
+
+        int key_pressed = _getch();
+
+        if (key_pressed == 224 || key_pressed == 0)
+        {
+            switch (_getch())
+            {
+            case 72:
+                special_idx -= 1;
+                break;
+
+            case 80:
+                special_idx += 1;
+                break;
+            }
+        }
+        else if (key_pressed == 27 || key_pressed == 3){
+            cout << "select Exit to exit the program"<<endl;
+            return -1;
+
+        }
+        else if (key_pressed == 13){
+            return special_idx;
+
+        }else if( isalnum(key_pressed)==true || key_pressed == 8){ // 8 is for backspace
+            if(key_pressed != 8){
+                search +=char(key_pressed);
+                for(int i=0;i<n;i++){
+                    if(lst[i].find(search) == string::npos){
+                        discarded[i] = 1;
+                    }
+                }
+
+            }else{}
+            
+
+        }
+    }
+}
+
+
+
+
+
+
 //  library--------------------------------------
-void libOpener_m1(){ // the manual method
+void libOpener(){ // the manual method
 
 
     int capacity = 1;
@@ -123,7 +218,7 @@ void libOpener_m1(){ // the manual method
         n+=1;
     }
  
-    int book_idx = scroller(books_shelf,n,"\033[38;2;220;190;255;48;2;20;10;40mBook marker -> Library\033[K\033[0m","Select the book you want to continue reading...");
+    int book_idx = search_scroller(books_shelf,n,"\033[38;2;220;190;255;48;2;20;10;40mBook marker -> Library\033[K\033[0m","Select the book you want to continue reading...");
     string selected_book = books_shelf[book_idx];
 
     string book_name = selected_book.substr(0,selected_book.rfind(' '));
@@ -166,15 +261,15 @@ int main()
     while(!exiting){
         switch(nxt){
 
+            case -1:
+                nxt = scroller(home_list, sizeof(home_list) / sizeof(home_list[0]), "\033[38;2;220;190;255;48;2;20;10;40mBookmarker\033[K\033[0m", "Select from following operations:");
+            break;
+
+
             case 0:{ // library, opens books from their last pg no.
-                string method[2] = {"Manual search","Keyword search"};
-                nxt = scroller(method,2,"\033[38;2;220;190;255;48;2;20;10;40mBook marker\033[K\033[0m","Please select the method of searching...");
-                if(nxt == 0){
-                    libOpener_m1();
+                    libOpener();
                     nxt = scroller(home_list, sizeof(home_list) / sizeof(home_list[0]), "\033[38;2;220;190;255;48;2;20;10;40mBookmarker\033[K\033[0m", "Select from following operations:");
-                }else{
-                    // libOpener_m2();
-                }
+            
                 
             }
             break;
@@ -201,6 +296,8 @@ int main()
                     nxt = scroller(home_list, sizeof(home_list) / sizeof(home_list[0]), "\033[38;2;220;190;255;48;2;20;10;40mBookmarker\033[K\033[0m", "Select from following operations:");
                 }
             break;
+
+            
 
         }
     
