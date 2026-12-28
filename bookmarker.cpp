@@ -12,22 +12,6 @@ string home_list[] = {"Library", "Add new books", "Delete book", "Update bookmar
 
 
 
-
-
-// file writer----------------------------------
-
-void write_meta(string title, int pgn)
-{
-    fstream fl_out("markMeta.txt", ios::app);
-    fl_out << title << " " << pgn << endl;
-    fl_out.close();
-}
-
-
-
-
-
-
 // Scroller list with key interactions----------
 
 int scroller(string lst[], int n, string title = "", string mssg = "")
@@ -92,11 +76,11 @@ int scroller(string lst[], int n, string title = "", string mssg = "")
 }
 
 
-
-
 // Search Scroller list with key interactions---
 
 int search_scroller(string lst[], int n, string title = "", string mssg = "")
+
+
 {
     if (n == 0) return -1; // no books at all
 
@@ -165,7 +149,14 @@ int search_scroller(string lst[], int n, string title = "", string mssg = "")
 }
 
 
+// file writer----------------------------------
 
+void write_meta(string title, int pgn)
+{
+    fstream fl_out("viewer/markMeta.txt", ios::app);
+    fl_out << title << " " << pgn << endl;
+    fl_out.close();
+}
 
 
 //  library--------------------------------------
@@ -200,6 +191,12 @@ void libOpener(){ // the manual method
     }
  
     int book_idx = search_scroller(books_shelf,n,"\033[38;2;220;190;255;48;2;20;10;40mBook marker -> Library\033[K\033[0m","Search for: ");
+    if (book_idx < 0) {
+        delete[] books_shelf;
+        fl.close();
+        return;
+    }
+
     string selected_book = books_shelf[book_idx];
 
     string book_name = selected_book.substr(0,selected_book.rfind(' '));
@@ -209,11 +206,10 @@ void libOpener(){ // the manual method
 
     ShellExecuteA(NULL, "open", "viewer\\SumatraPDF-3.6.1-64.exe", args.c_str(), NULL, SW_SHOWNORMAL);
 
+    delete[] books_shelf;
     fl.close();
 
 }
-
-
 
 
 
@@ -227,8 +223,6 @@ int exit(){
     return nxt;
     
 }
-
-
 
 
 
@@ -258,14 +252,28 @@ int main()
 
             
             case 1: // Add new books
+                {
+                    string adding_options[2] = {"Add all new books","Add a single book"};
+                    nxt = scroller(adding_options,2,"\033[38;2;220;190;255;48;2;20;10;40mBookmarker -> Adding new books\033[K\033[0m","How would you like to add new books?");
+                    if(nxt < 0){
+                        break;
+                    }else if(nxt == 1){
+                        // automatically add all new books
+                    }else if(nxt == 2){
+                        // manual selection of the book the user wants to add
+                    }
+                    nxt = scroller(home_list, sizeof(home_list) / sizeof(home_list[0]), "\033[38;2;220;190;255;48;2;20;10;40mBookmarker\033[K\033[0m", "Select from following operations:");
+                }
             break;
 
             
 
             case 2: // Delete books
+                nxt = scroller(home_list, sizeof(home_list) / sizeof(home_list[0]), "\033[38;2;220;190;255;48;2;20;10;40mBookmarker\033[K\033[0m", "Select from following operations:");
             break;
 
             case 3: // Update bookmarks
+                nxt = scroller(home_list, sizeof(home_list) / sizeof(home_list[0]), "\033[38;2;220;190;255;48;2;20;10;40mBookmarker\033[K\033[0m", "Select from following operations:");
             break;
 
             case 4: // exit confirmation
