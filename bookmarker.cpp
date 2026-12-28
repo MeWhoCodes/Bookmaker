@@ -98,90 +98,71 @@ int scroller(string lst[], int n, string title = "", string mssg = "")
 
 int search_scroller(string lst[], int n, string title = "", string mssg = "")
 {
-
-    int special_idx = 0;
-    string special_item;
-    bool loop = true;
+    if (n == 0) return -1; // no books at all
 
     int discarded[n];
-    int my_n = n;
-
+    int special_idx = 0;
     string search = "";
 
-    cout << "\033[2J\033[H"; // clears the whole terminal before printing again (or first time)
+    cout << "\033[2J\033[H";
 
-
-    for(int i =0;i<n;i++){ //initialization and filling with zeros
-        discarded[i] = 0;
+    for (int i = 0; i < n; i++) {
+        discarded[i] = 0; // nothing is hidden at the start
     }
 
-    while (loop)
+    while (true)
     {
-
-        special_idx = (special_idx + n) % n;
-        string tmp = title_color;
-        tmp.append(lst[special_idx]);
-        special_item = tmp;
-        special_item.append("\033[0m");
-
-        cout << "\033[H";
+        cout << "\033[H\033[J"; // go to top and clear old text
         cout << title << endl;
         cout << mssg << search << endl;
 
+        int number = 0; // numbering for the visible books only
         for (int i = 0; i < n; i++)
-        {   
-            if(discarded[i] == 0){
-                if (i == special_idx)
-                {
-                    cout << special_idx << ". " << special_item << endl;
-                }
-                else
-                {
-                    cout << i << ". " << lst[i] << endl;
-                }
-            }
-            
+        {
+            if (discarded[i]) continue; // skip books that don't match
+
+            if (i == special_idx)
+                cout << number << ". " << title_color << lst[i] << "\033[0m" << endl;
+            else
+                cout << number << ". " << lst[i] << endl;
+
+            number++;
         }
+
+        if (number == 0) cout << "No books found" << endl;
 
         int key_pressed = _getch();
 
         if (key_pressed == 224 || key_pressed == 0)
         {
-            switch (_getch())
-            {
-            case 72:
-                special_idx -= 1;
-                break;
+            int arrow = _getch();
+            int step = (arrow == 72) ? -1 : (arrow == 80) ? 1 : 0;
 
-            case 80:
-                special_idx += 1;
-                break;
+            if (step != 0 && !discarded[special_idx]) {
+                do {
+                    special_idx = (special_idx + step + n) % n;
+                } while (discarded[special_idx]);
             }
         }
-        else if (key_pressed == 27 || key_pressed == 3){
-            cout << "select Exit to exit the program"<<endl;
+        else if (key_pressed == 27 || key_pressed == 3) {
             return -1;
-
         }
-        else if (key_pressed == 13){
-            return special_idx;
+        else if (key_pressed == 13) {
+            if (!discarded[special_idx]) return special_idx;
+        }
+        else if (isprint(key_pressed) || key_pressed == 8) {
+            if (key_pressed != 8) search += char(key_pressed);
+            else if (!search.empty()) search.pop_back();
 
-        }else if( isalnum(key_pressed)==true || key_pressed == 8){ // 8 is for backspace
-            if(key_pressed != 8){
-                search +=char(key_pressed);
-                for(int i=0;i<n;i++){
-                    if(lst[i].find(search) == string::npos){
-                        discarded[i] = 1;
-                    }
-                }
-
-            }else{}
-            
-
+            // recheck every book, so backspace can bring them back
+            for (int i = n - 1; i >= 0; i--) {
+                string name = lst[i].substr(0, lst[i].rfind(' ')); // leave out page number
+                discarded[i] = (name.find(search) == string::npos);
+                if (!discarded[i]) special_idx = i; // ends on the first match
+            }
         }
     }
 }
-
 
 
 
@@ -218,7 +199,7 @@ void libOpener(){ // the manual method
         n+=1;
     }
  
-    int book_idx = search_scroller(books_shelf,n,"\033[38;2;220;190;255;48;2;20;10;40mBook marker -> Library\033[K\033[0m","Select the book you want to continue reading...");
+    int book_idx = search_scroller(books_shelf,n,"\033[38;2;220;190;255;48;2;20;10;40mBook marker -> Library\033[K\033[0m","Search for: ");
     string selected_book = books_shelf[book_idx];
 
     string book_name = selected_book.substr(0,selected_book.rfind(' '));
