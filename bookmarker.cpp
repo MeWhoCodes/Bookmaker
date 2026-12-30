@@ -224,6 +224,10 @@ int exit(){
     
 }
 
+void add_all(){
+    
+}
+
 
 
 //-------------------MAIN-----------------------
@@ -259,6 +263,7 @@ int main()
                         break;
                     }else if(nxt == 1){
                         // automatically add all new books
+                        add_all();
                     }else if(nxt == 2){
                         // manual selection of the book the user wants to add
                     }
